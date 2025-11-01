@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Center SD - Interaktif</title>
+    <!-- Memuat Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat ikon dari Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Konfigurasi Font Global dan Warna Dasar */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Latar belakang lembut */
+        }
+        /* Style untuk tombol dan kartu subjek interaktif */
+        .interactive-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-radius: 1rem;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        /* Style untuk tombol navigasi subjek */
+        .subject-nav-btn {
+            background-color: #ffffff;
+            color: #1f2937; /* Gray-900 */
+            transition: background-color 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+        .subject-nav-btn:hover {
+            background-color: #e5e7eb; /* Gray-200 */
+        }
+
+        /* Warna Khas untuk Setiap Subjek */
+        .color-ipas { background-color: #10b981; } /* Emerald */
+        .color-matematika { background-color: #f59e0b; } /* Amber */
+        .color-bi { background-color: #ef4444; } /* Red */
+        .color-pkn { background-color: #8b5cf6; } /* Violet */
+        .color-english { background-color: #3b82f6; } /* Blue */
+        
+        .header-nav-btn {
+            color: #4f46e5; /* Indigo-600 */
+            background-color: #eef2ff; /* Indigo-50 */
+            padding: 8px 12px;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .header-nav-btn:hover {
+            background-color: #c7d2fe; /* Indigo-200 */
+            color: #3730a3; /* Indigo-800 */
+        }
+
+        /* Styling Khusus untuk Game Hangman */
+        .hangman-drawing {
+            font-family: monospace;
+            white-space: pre;
+            text-align: left;
+            margin: 0 auto;
+            color: #374151; /* Gray-700 */
+            line-height: 1.0; /* Compact line spacing for drawing */
+            font-size: 1.5rem;
+        }
+
+        /* ANIMASI IPAS: SIKLUS AIR */
+        @keyframes evaporate {
+            0% { transform: translateY(0); opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-150px); opacity: 0; }
+        }
+        @keyframes rain {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(150px); opacity: 1; }
+        }
+        .water-drop {
+            animation: evaporate 4s infinite ease-in-out;
+            opacity: 0;
+            background-color: #3b82f6;
+            border-radius: 50%;
+        }
+        .rain-drop {
+            animation: rain 3s infinite linear;
+            background-color: #3b82f6;
+            width: 4px;
+            height: 12px;
+            position: absolute;
+            opacity: 0;
+            filter: blur(0.5px);
+        }
+        .cloud {
+            background: white;
+            border-radius: 50%;
+            box-shadow: 15px 10px 0 rgba(255, 255, 255, 0.5), -15px 10px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        /* ANIMASI MATEMATIKA: GARIS BILANGAN */
+        .num-line-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .arrow {
+            position: absolute;
+            height: 30px;
+            border-radius: 15px;
+            background-color: #ef4444;
+            transition: all 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            color: white;
+            font-weight: bold;
+            padding-right: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -5px;
+            width: 0;
+            height: 0;
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-left: 20px solid #ef4444;
+            transform: translateX(100%);
+        }
+
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold text-gray-800 tracking-tight cursor-pointer" onclick="changePage('home')">
+                <i data-lucide="graduation-cap" class="inline-block mr-2 w-6 h-6 text-indigo-600"></i>
+                Pusat Belajar Interaktif
+            </h1>
+            <!-- TOMBOL NAVIGASI -->
+            <div class="flex space-x-2">
+                <button onclick="changePage('bantuan')" class="header-nav-btn text-sm sm:text-base">
+                    <i data-lucide="help-circle" class="inline w-4 h-4 mr-1"></i>Bantuan
+                </button>
+                <button onclick="changePage('admin')" class="header-nav-btn text-sm sm:text-base">
+                    <i data-lucide="lock" class="inline w-4 h-4 mr-1"></i>Admin
+                </button>
+                <button onclick="changePage('home')" class="header-nav-btn text-sm sm:text-base">
+                    <i data-lucide="layout-grid" class="inline w-4 h-4 mr-1"></i>Semua Mapel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="content-area" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div id="app-content"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-white p-4 text-center mt-8">
+        <p class="text-sm">&copy; 2024 EduApp. Belajar adalah Petualangan!</p>
+    </footer>
+
+    <!-- MODAL (Pengganti alert()) -->
+    <div id="modal-container" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[100]">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all scale-100 duration-300">
+            <h3 id="modal-title" class="text-xl font-bold text-indigo-600 mb-3">Pesan</h3>
+            <p id="modal-body" class="text-gray-700 mb-4"></p>
+            <button id="modal-close" class="w-full bg-indigo-500 text-white font-semibold py-2 rounded-lg hover:bg-indigo-600 transition">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================================
+        // 1. DATA SUBJEK & MATERI
+        // ==========================================================
+        const SUBJECTS_DATA = {
+            'ipas': {
+                name: "IPAS", icon: "globe", color: "color-ipas",
+                title: "IPAS (Ilmu Pengetahuan Alam & Sosial)",
+                materials: [{ id: 'ipas1', title: 'Siklus Air', content: 'Siklus air adalah proses alami pergerakan air dari permukaan Bumi ke atmosfer dan kembali lagi. Tahapan utamanya adalah Evaporasi, Kondensasi, dan Presipitasi. [Image of water cycle]' }],
+                // videos diganti dengan visualisasi
+                quizzes: [{ question: 'Proses perubahan uap air menjadi awan disebut...', options: ["Evaporasi", "Kondensasi", "Presipitasi"], answer: "Kondensasi" }],
+                gameWords: ["EVAPORASI", "KONDENSASI", "PRESIPITASI"]
+            },
+            'matematika': {
+                name: "Matematika", icon: "square-root", color: "color-matematika",
+                title: "Matematika",
+                materials: [{ id: 'mat1', title: 'Operasi Bilangan Bulat', content: 'Bilangan bulat meliputi bilangan negatif, nol, dan positif. Ingat, saat mengalikan bilangan negatif dengan negatif, hasilnya selalu positif. [Image of integer number line]' }],
+                // videos diganti dengan visualisasi
+                quizzes: [{ question: 'Hasil dari 5 + (-8) adalah...', options: ["3", "-3", "13", "-13"], answer: "-3" }],
+                gameWords: ["OPERASI", "BILANGAN", "SEGITIGA"]
+            },
+            'bahasaindonesia': {
+                name: "Bahasa Indonesia", icon: "book-open", color: "color-bi",
+                title: "Bahasa Indonesia",
+                materials: [{ id: 'bi1', title: 'Teks Nonfiksi & Fiksi', content: 'Teks nonfiksi berdasarkan fakta dan data nyata (contoh: Laporan), sedangkan teks fiksi adalah cerita rekaan (contoh: Dongeng).' }],
+                // videos diganti dengan visualisasi
+                quizzes: [{ question: 'Yang termasuk contoh teks fiksi adalah...', options: ["Artikel Berita", "Jurnal", "Dongeng", "Biografi"], answer: "Dongeng" }],
+                gameWords: ["PARAGRAF", "IDEPOKOK", "PUISI"]
+            },
+            'pkn': {
+                name: "Pendidikan Kewargaan", icon: "users", color: "color-pkn",
+                title: "Pendidikan Kewargaan",
+                materials: [{ id: 'pkn1', title: 'Hak dan Kewajiban', content: 'Hak adalah segala sesuatu yang harus kita terima, sementara kewajiban adalah segala sesuatu yang harus kita lakukan. Keduanya harus seimbang.' }],
+                // videos diganti dengan visualisasi
+                quizzes: [{ question: 'Contoh kewajiban murid di sekolah adalah...', options: ["Mendapat nilai", "Menggunakan fasilitas", "Menjaga kebersihan", "Bermain"], answer: "Menjaga kebersihan" }],
+                gameWords: ["MUSYAWARAH", "KEWAJIBAN", "UNDANG"]
+            },
+            'bahasainggris': {
+                name: "Bahasa Inggris", icon: "megaphone", color: "color-english",
+                title: "Bahasa Inggris",
+                materials: [{ id: 'en1', title: 'Greetings and Introductions', content: 'Use "Hello," "Good morning," or "How are you?" to greet someone. Use "My name is..." to introduce yourself.' }],
+                // videos diganti dengan visualisasi
+                quizzes: [{ question: 'The opposite of "Happy" is...', options: ["Sad", "Good", "Excited", "Funny"], answer: "Sad" }],
+                gameWords: ["GREETING", "FAMILY", "SCHOOL"]
+            }
+        };
+
+        // ==========================================================
+        // 2. STATE MANAGEMENT & UTILITY
+        // ==========================================================
+
+        let currentPage = 'home';
+        let currentSubjectId = null;
+        let currentMateriId = null;
+        
+        let quizState = {
+            score: 0,
+            index: 0
+        };
+
+        let gameState = {
+            word: "",
+            guessedLetters: [],
+            wrongGuesses: 0,
+            maxWrongGuesses: 6
+        };
+
+        const appContent = document.getElementById('app-content');
+        const modalContainer = document.getElementById('modal-container');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        // --- MODAL (PENGGANTI ALERT) ---
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = message;
+            modalContainer.classList.remove('hidden');
+            modalContainer.classList.add('flex');
+        }
+        modalClose.onclick = () => {
+            modalContainer.classList.add('hidden');
+            modalContainer.classList.remove('flex');
+            // Jika menutup modal setelah kuis/game, render ulang untuk update status
+            if (currentPage.includes('quiz') || currentPage.includes('game')) {
+                renderApp();
+            }
+        };
+
+        // --- PAGE CONTROL ---
+        function changePage(page, subjectId = null, materiId = null) {
+            currentPage = page;
+            currentMateriId = materiId;
+
+            if (subjectId) {
+                currentSubjectId = subjectId;
+            }
+
+            if (page === 'quiz_start') {
+                startQuiz();
+            }
+            if (page === 'game_start') {
+                startGame();
+            }
+
+            renderApp();
+        }
+
+        // --- ICON RENDERING ---
+        function renderIcons() {
+            lucide.createIcons();
+        }
+
+        // ==========================================================
+        // 3. RENDER VIEWS
+        // ==========================================================
+
+        function renderApp() {
+            let html = '';
+            switch (currentPage) {
+                case 'home':
+                    html = renderHome();
+                    break;
+                case 'subject_dashboard':
+                    html = renderSubjectDashboard();
+                    break;
+                case 'materi_list':
+                    html = renderMateriList();
+                    break;
+                case 'materi_detail':
+                    html = renderMateriDetail();
+                    break;
+                case 'visualization_view': // Menggantikan 'video_list'
+                    html = renderVisualization();
+                    break;
+                case 'quiz_start':
+                case 'quiz_running':
+                case 'quiz_result':
+                    html = renderQuiz();
+                    break;
+                case 'game_start':
+                case 'game_running':
+                case 'game_over':
+                    html = renderGame();
+                    break;
+                case 'admin':
+                    html = renderAdmin(); 
+                    break;
+                case 'bantuan':
+                    html = renderBantuan(); 
+                    break;
+                default:
+                    html = renderHome();
+            }
+            appContent.innerHTML = html;
+            renderIcons();
+            // Inisialisasi visualisasi spesifik setelah DOM dimuat
+            if (currentPage === 'visualization_view') {
+                initializeVisualization(currentSubjectId);
+            }
+        }
+
+        // --- HELPER UNTUK NAVIGASI KEMBALI ---
+        const renderBackButton = (page, text = "Kembali ke Beranda") => {
+             return `<button onclick="changePage('${page}', '${currentSubjectId}')" class="text-indigo-600 hover:text-indigo-800 flex items-center mb-6">
+                        <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i> ${text}
+                    </button>`;
+        };
+
+        // --- HOME VIEW ---
+        function renderHome() {
+            const subjectCards = Object.entries(SUBJECTS_DATA).map(([id, subject]) => `
+                <div onclick="changePage('subject_dashboard', '${id}')" 
+                     class="interactive-card ${subject.color} text-white p-6 shadow-xl flex flex-col items-center text-center">
+                    <i data-lucide="${subject.icon}" class="w-12 h-12 mb-3"></i>
+                    <h3 class="text-xl font-extrabold mb-1">${subject.name}</h3>
+                    <p class="text-sm opacity-90">${subject.title}</p>
+                </div>
+            `).join('');
+
+            return `
+                <section class="text-center py-10 bg-indigo-50 rounded-2xl shadow-inner mb-10">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">Pilih Mata Pelajaran</h2>
+                    <p class="text-gray-600 text-lg">Jelajahi materi, kuis, dan game di setiap bidang ilmu.</p>
+                </section>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+                    ${subjectCards}
+                </div>
+            `;
+        }
+
+        // --- SUBJECT DASHBOARD VIEW ---
+        function renderSubjectDashboard() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            if (!subject) return renderHome();
+
+            return `
+                ${renderBackButton('home')}
+                <section class="p-8 ${subject.color} text-white rounded-2xl shadow-xl mb-10">
+                    <h2 class="text-4xl font-extrabold mb-2 flex items-center">
+                        <i data-lucide="${subject.icon}" class="w-8 h-8 mr-3"></i>
+                        Dashboard ${subject.name}
+                    </h2>
+                    <p class="text-lg opacity-90">${subject.title}</p>
+                </section>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Pilih Menu Pembelajaran</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    ${[
+                        { page: 'materi_list', title: 'Baca Materi', icon: 'book-open', color: 'bg-indigo-100 text-indigo-700' },
+                        { page: 'visualization_view', title: 'Lihat Visualisasi', icon: 'sparkles', color: 'bg-green-100 text-green-700' }, // Diubah
+                        { page: 'quiz_start', title: 'Uji Kuis', icon: 'check-square', color: 'bg-yellow-100 text-yellow-700' },
+                        { page: 'game_start', title: 'Main Game', icon: 'controller', color: 'bg-red-100 text-red-700' }
+                    ].map(menu => `
+                        <div onclick="changePage('${menu.page}')" class="interactive-card subject-nav-btn ${menu.color} p-6 rounded-xl hover:shadow-lg transition duration-200 text-center">
+                            <i data-lucide="${menu.icon}" class="w-8 h-8 mx-auto mb-3"></i>
+                            <h4 class="text-xl font-bold text-gray-800">${menu.title}</h4>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- MATERI LIST VIEW ---
+        function renderMateriList() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            const materiList = subject.materials.map(m => `
+                <div onclick="changePage('materi_detail', null, '${m.id}')" 
+                     class="interactive-card bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300 border-l-4 border-indigo-500">
+                    <h3 class="text-xl font-bold text-gray-800">${m.title}</h3>
+                    <p class="text-sm text-gray-500 mt-1">Klik untuk detail lengkap...</p>
+                </div>
+            `).join('');
+
+            return `
+                ${renderBackButton('subject_dashboard', `Kembali ke Dashboard ${subject.name}`)}
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">📚 Materi: ${subject.name}</h2>
+                <div class="space-y-4">
+                    ${materiList}
+                </div>
+            `;
+        }
+
+        // --- MATERI DETAIL VIEW ---
+        function renderMateriDetail() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            const materi = subject.materials.find(m => m.id === currentMateriId);
+            if (!materi) return renderMateriList();
+
+            return `
+                ${renderBackButton('materi_list', `Kembali ke Daftar Materi ${subject.name}`)}
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl border-t-8 border-indigo-600">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">${materi.title}</h2>
+                    <hr class="my-6 border-gray-200">
+                    <div class="text-gray-700 leading-relaxed space-y-4">
+                        ${materi.content}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 5. VISUALISASI LOGIC & RENDERING (Menggantikan Video)
+        // ==========================================================
+        
+        // Fungsi untuk menginisialisasi animasi spesifik
+        function initializeVisualization(subjectId) {
+            switch (subjectId) {
+                case 'matematika':
+                    // Inisialisasi Mat: 5 + (-8)
+                    setTimeout(() => {
+                        const arrow1 = document.getElementById('arrow-1');
+                        const arrow2 = document.getElementById('arrow-2');
+                        if (arrow1 && arrow2) {
+                            // Lebar unit dihitung dari lebar kontainer 500px, -5 sampai 5 (11 unit)
+                            const unitWidth = 500 / 11;
+                            const zeroPos = unitWidth * 5 + 25; // Posisi 0 di tengah (5 unit dari kiri + setengah padding)
+                            
+                            // 1. Bergerak dari 0 ke 5
+                            // Start X (0) = 5 * unitWidth + 25 - 5 * unitWidth = 25
+                            // Width (5) = 5 * unitWidth
+                            arrow1.style.left = `${zeroPos}px`;
+                            arrow1.style.width = '0px';
+                            
+                            setTimeout(() => {
+                                arrow1.style.backgroundColor = '#10b981'; // Hijau
+                                arrow1.style.width = `${5 * unitWidth}px`;
+                                arrow1.querySelector('.label').textContent = '+5';
+
+                                // 2. Bergerak dari 5 mundur 8 langkah ke -3
+                                setTimeout(() => {
+                                    // Start X (-3) = 2 * unitWidth + 25
+                                    // Width (8) = 8 * unitWidth
+                                    arrow2.style.left = `${zeroPos - 8 * unitWidth}px`;
+                                    arrow2.style.width = '0px'; 
+                                    arrow2.style.top = '120px';
+                                    arrow2.style.backgroundColor = '#ef4444'; // Merah
+
+                                    // Hilangkan ujung panah kedua agar panah menghadap kiri
+                                    const head2 = arrow2.querySelector('.arrow-head');
+                                    head2.style.borderLeft = 'none';
+                                    head2.style.borderRight = '20px solid #ef4444'; 
+                                    head2.style.transform = 'translateX(-100%)';
+                                    head2.style.left = '0';
+                                    head2.style.right = 'auto';
+
+
+                                    setTimeout(() => {
+                                        arrow2.style.width = `${8 * unitWidth}px`;
+                                        arrow2.querySelector('.label').textContent = '-8';
+
+                                        const resultText = document.getElementById('result-text');
+                                        if (resultText) {
+                                            resultText.textContent = 'Hasil Akhir: -3';
+                                            resultText.classList.remove('opacity-0');
+                                        }
+                                    }, 100);
+                                }, 1500);
+                            }, 100);
+                        }
+                    }, 500);
+                    break;
+                case 'bahasaindonesia':
+                    const fiksiCard = document.getElementById('fiksi-card');
+                    const nonFiksiCard = document.getElementById('nonfiksi-card');
+                    
+                    const toggleCards = (showFiksi) => {
+                        if (showFiksi) {
+                            fiksiCard.classList.remove('opacity-30', 'shadow-md');
+                            fiksiCard.classList.add('shadow-2xl', 'scale-105', 'border-red-600');
+                            nonFiksiCard.classList.add('opacity-30', 'shadow-md');
+                            nonFiksiCard.classList.remove('shadow-2xl', 'scale-105', 'border-red-600');
+                        } else {
+                            nonFiksiCard.classList.remove('opacity-30', 'shadow-md');
+                            nonFiksiCard.classList.add('shadow-2xl', 'scale-105', 'border-green-600');
+                            fiksiCard.classList.add('opacity-30', 'shadow-md');
+                            fiksiCard.classList.remove('shadow-2xl', 'scale-105', 'border-red-600');
+                        }
+                    };
+                    
+                    document.getElementById('toggle-fiksi').onclick = () => toggleCards(true);
+                    document.getElementById('toggle-nonfiksi').onclick = () => toggleCards(false);
+                    // Set default view
+                    toggleCards(true);
+                    break;
+                case 'bahasainggris':
+                    const messages = [
+                        { greeting: "Hello!", response: "Hi there, great to see you!", color: 'bg-blue-200' },
+                        { greeting: "Good Morning!", response: "Morning! Have a wonderful day.", color: 'bg-yellow-200' },
+                        { greeting: "How are you?", response: "I'm great, thank you. And you?", color: 'bg-purple-200' },
+                    ];
+                    let currentMsg = 0;
+
+                    const updateGreeting = () => {
+                        const msg = messages[currentMsg];
+                        document.getElementById('greeting-box').textContent = msg.greeting;
+                        document.getElementById('response-box').textContent = msg.response;
+                        
+                        document.getElementById('greeting-speaker').className = `text-lg font-bold p-3 rounded-tr-xl rounded-bl-xl shadow-md ${msg.color} transition-all duration-300`;
+                        
+                        currentMsg = (currentMsg + 1) % messages.length;
+                    };
+                    
+                    document.getElementById('next-greeting-btn').onclick = updateGreeting;
+                    updateGreeting(); // Initial load
+                    break;
+            }
+        }
+
+
+        function renderVisualization() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            let visualizationHtml = '';
+
+            switch (currentSubjectId) {
+                case 'ipas':
+                    visualizationHtml = renderIPASVisualization();
+                    break;
+                case 'matematika':
+                    visualizationHtml = renderMatematikaVisualization();
+                    break;
+                case 'bahasaindonesia':
+                    visualizationHtml = renderBIVisualization();
+                    break;
+                case 'pkn':
+                    visualizationHtml = renderPKNVisualization();
+                    break;
+                case 'bahasainggris':
+                    visualizationHtml = renderEnglishVisualization();
+                    break;
+                default:
+                    visualizationHtml = '<p class="text-center text-gray-500">Visualisasi belum tersedia untuk subjek ini.</p>';
+            }
+
+            return `
+                ${renderBackButton('subject_dashboard', `Kembali ke Dashboard ${subject.name}`)}
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">✨ Visualisasi Materi: ${subject.name}</h2>
+                <div class="bg-white p-6 sm:p-10 rounded-2xl shadow-2xl border-t-8 border-green-500">
+                    ${visualizationHtml}
+                </div>
+            `;
+        }
+
+        function renderIPASVisualization() {
+            // Visualisasi Siklus Air (Evaporasi, Kondensasi, Presipitasi)
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Siklus Air Sederhana</h3>
+                <div class="relative w-full max-w-lg h-64 mx-auto bg-blue-100 overflow-hidden rounded-xl border-4 border-blue-400">
+                    <!-- Matahari (Evaporasi) -->
+                    <div class="absolute top-2 left-2 w-10 h-10 bg-yellow-400 rounded-full shadow-lg" style="box-shadow: 0 0 15px #facc15;"></div>
+
+                    <!-- Tanah dan Air (Area Evaporasi) -->
+                    <div class="absolute bottom-0 left-0 w-full h-1/4 bg-blue-600 flex items-center justify-center">
+                        <p class="text-white font-bold text-sm">AIR / LAUT</p>
+                    </div>
+
+                    <!-- Awan (Kondensasi) -->
+                    <div class="absolute top-10 left-1/2 -translate-x-1/2 w-40 h-20 cloud flex items-center justify-center shadow-lg">
+                        <p class="text-gray-600 font-bold text-xs">AWAN</p>
+                    </div>
+                    
+                    <!-- Evaporasi (Uap air naik) -->
+                    ${Array(5).fill(0).map((_, i) => `
+                        <div class="absolute bottom-[25%] left-[${20 + i * 10}%] w-3 h-3 water-drop" style="animation-delay: ${i * 0.5}s;"></div>
+                    `).join('')}
+
+                    <!-- Presipitasi (Hujan turun) -->
+                    ${Array(10).fill(0).map((_, i) => `
+                        <div class="rain-drop" style="top: 50px; left: ${15 + i * 7}%; animation-delay: ${i * 0.3}s;"></div>
+                    `).join('')}
+
+                    <!-- Keterangan Siklus -->
+                    <div class="absolute top-1/2 left-0 w-full text-center">
+                        <span class="bg-white p-1 rounded-full text-xs font-semibold shadow-xl border border-gray-200">💧 SIKLUS SEDERHANA</span>
+                    </div>
+                </div>
+                <div class="mt-8 text-center text-gray-700">
+                    <p class="font-bold">Proses:</p>
+                    <p><i data-lucide="chevrons-up" class="inline w-4 h-4 text-yellow-500"></i> Evaporasi (Air menjadi uap)</p>
+                    <p><i data-lucide="cloud" class="inline w-4 h-4 text-gray-500"></i> Kondensasi (Uap menjadi awan)</p>
+                    <p><i data-lucide="cloud-rain" class="inline w-4 h-4 text-blue-500"></i> Presipitasi (Awan menjadi hujan)</p>
+                </div>
+            `;
+        }
+
+        function renderMatematikaVisualization() {
+            // Visualisasi Operasi Bilangan Bulat: 5 + (-8) = -3
+            const numbers = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+            const scaleFactor = 500 / 11; // Lebar 500px dibagi 11 unit (dari -5 sampai 5)
+
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Visualisasi: $$5 + (-8) = -3$$</h3>
+                <div class="num-line-container w-full max-w-2xl mx-auto">
+                    <!-- Garis Bilangan -->
+                    <div class="w-[500px] h-2 bg-gray-400 absolute top-[50%] left-1/2 transform -translate-x-1/2 rounded-full"></div>
+                    
+                    <!-- Penanda dan Angka -->
+                    <div class="flex absolute top-[50%] left-1/2 transform -translate-x-1/2 justify-between w-[500px]">
+                        ${numbers.map((num, index) => `
+                            <div class="flex flex-col items-center justify-center h-full relative" style="width: ${scaleFactor}px;">
+                                <div class="w-1 h-3 ${num === 0 ? 'bg-red-500 h-5' : 'bg-gray-700'}" style="position: absolute; top: -1px;"></div>
+                                <span class="absolute top-10 font-mono text-sm ${num === -3 ? 'text-green-600 font-extrabold' : num === 5 ? 'text-indigo-600 font-extrabold' : ''}">${num}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Panah 1: +5 -->
+                    <div id="arrow-1" class="arrow" style="top: 80px; left: 0px; width: 0px; background-color: #10b981;">
+                        <span class="label text-sm"></span>
+                        <div class="arrow-head" style="position: absolute; right: 0; top: -5px; width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-left: 20px solid #10b981; transform: translateX(100%);"></div>
+                    </div>
+
+                    <!-- Panah 2: -8 -->
+                    <div id="arrow-2" class="arrow" style="top: 80px; left: 0px; width: 0px; background-color: #ef4444;">
+                         <span class="label text-sm"></span>
+                         <div class="arrow-head" style="position: absolute; left: 0; top: -5px; width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-right: 20px solid #ef4444; transform: translateX(-100%);"></div>
+                    </div>
+                </div>
+                <div class="mt-8 text-center text-gray-700">
+                    <p id="result-text" class="text-3xl font-extrabold text-green-700 opacity-0 transition-opacity duration-1000">Hasil Akhir: -3</p>
+                    <p class="text-sm mt-2">Animasi menunjukkan gerakan dari titik 0 ke 5, kemudian mundur 8 langkah ke -3.</p>
+                </div>
+            `;
+        }
+        
+        function renderBIVisualization() {
+            // Visualisasi Teks Fiksi vs Nonfiksi
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Perbedaan Teks Fiksi dan Nonfiksi</h3>
+                <div class="flex flex-col md:flex-row gap-6 justify-center">
+                    
+                    <!-- Kartu Fiksi -->
+                    <div id="fiksi-card" class="p-6 rounded-xl bg-red-50 shadow-md border-b-4 border-red-400 transform transition-all duration-300 md:w-1/2">
+                        <h4 class="text-3xl font-extrabold text-red-700 mb-3 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-6 h-6 mr-2"></i> TEKS FIKSI
+                        </h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li>Dibuat berdasarkan **rekaan/imajinasi** pengarang.</li>
+                            <li>Bersifat **subjektif** (dipengaruhi perasaan).</li>
+                            <li>Tujuan: **Menghibur** dan memberikan pesan moral.</li>
+                            <li class="font-bold mt-3">Contoh: Dongeng, Novel, Cerpen.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kartu Nonfiksi -->
+                    <div id="nonfiksi-card" class="p-6 rounded-xl bg-green-50 shadow-md border-b-4 border-green-400 transform transition-all duration-300 opacity-30 md:w-1/2">
+                        <h4 class="text-3xl font-extrabold text-green-700 mb-3 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-6 h-6 mr-2"></i> TEKS NONFIKSI
+                        </h4>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li>Dibuat berdasarkan **fakta** dan data nyata.</li>
+                            <li>Bersifat **objektif** (sesuai kenyataan).</li>
+                            <li>Tujuan: **Memberikan informasi** atau pengetahuan.</li>
+                            <li class="font-bold mt-3">Contoh: Laporan, Jurnal Ilmiah, Berita.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <button id="toggle-fiksi" class="bg-red-500 text-white px-4 py-2 rounded-full font-semibold mr-3 hover:bg-red-600 transition">Fiksi</button>
+                    <button id="toggle-nonfiksi" class="bg-green-500 text-white px-4 py-2 rounded-full font-semibold hover:bg-green-600 transition">Nonfiksi</button>
+                    <p class="text-sm text-gray-500 mt-3">Klik tombol untuk menyorot perbedaannya!</p>
+                </div>
+            `;
+        }
+
+        function renderPKNVisualization() {
+            // Visualisasi Hak dan Kewajiban (Neraca Keseimbangan)
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mb-8 text-center">Keseimbangan Hak dan Kewajiban</h3>
+                <div class="relative w-full max-w-md mx-auto h-64 flex justify-center items-center">
+                    
+                    <!-- Tiang Penyangga -->
+                    <div class="absolute bottom-0 w-3 h-40 bg-gray-400 rounded-t-full"></div>
+                    
+                    <!-- Alas -->
+                    <div class="absolute bottom-0 w-32 h-6 bg-gray-600 rounded-t-full"></div>
+
+                    <!-- Palang Neraca -->
+                    <div class="absolute top-16 w-full h-2 bg-yellow-600 rounded-full shadow-lg" style="transform: rotate(0deg); transition: transform 1s ease-in-out;"></div>
+
+                    <!-- Panah Keseimbangan -->
+                    <i data-lucide="trending-up" class="absolute top-10 text-yellow-500 w-8 h-8 rotate-45" style="z-index: 10;"></i>
+
+                    <!-- Wadah Hak -->
+                    <div class="absolute top-20 left-0 w-40 p-4 bg-violet-100 rounded-xl shadow-xl border-b-4 border-violet-500 text-center transform transition duration-500 hover:scale-[1.02]">
+                        <i data-lucide="hand-heart" class="w-8 h-8 text-violet-600 mx-auto mb-2"></i>
+                        <p class="font-extrabold text-violet-800">HAK</p>
+                        <p class="text-sm text-gray-600">Apa yang kamu terima.</p>
+                    </div>
+
+                    <!-- Wadah Kewajiban -->
+                    <div class="absolute top-20 right-0 w-40 p-4 bg-blue-100 rounded-xl shadow-xl border-b-4 border-blue-500 text-center transform transition duration-500 hover:scale-[1.02]">
+                        <i data-lucide="check-circle" class="w-8 h-8 text-blue-600 mx-auto mb-2"></i>
+                        <p class="font-extrabold text-blue-800">KEWAJIBAN</p>
+                        <p class="text-sm text-gray-600">Apa yang kamu lakukan.</p>
+                    </div>
+
+                    <!-- Label Pusat -->
+                    <div class="absolute top-0 bg-yellow-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">SEIMBANG</div>
+
+                </div>
+                <div class="mt-8 text-center text-gray-700">
+                    <p class="text-lg font-semibold mt-4">Agar hidup harmonis, Hak dan Kewajiban harus selalu dalam posisi Seimbang!</p>
+                </div>
+            `;
+        }
+
+        function renderEnglishVisualization() {
+            // Visualisasi Greetings and Introductions (Dialog sederhana)
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Greetings and Responses (Sapaan dan Balasan)</h3>
+                <div class="flex flex-col items-center justify-center space-y-8">
+                    
+                    <!-- Speaker 1 (Greeting) -->
+                    <div class="flex items-start w-full max-w-sm">
+                        <i data-lucide="smile" class="w-10 h-10 text-indigo-500 mr-3 mt-1"></i>
+                        <div id="greeting-speaker" class="text-lg font-bold p-3 rounded-tr-xl rounded-bl-xl shadow-md bg-blue-200 transition-all duration-300">
+                            <span id="greeting-box">Hello!</span>
+                        </div>
+                    </div>
+
+                    <!-- Speaker 2 (Response) -->
+                    <div class="flex items-end justify-end w-full max-w-sm">
+                        <div class="text-lg font-bold p-3 rounded-tl-xl rounded-br-xl shadow-md bg-green-200 transition-all duration-300">
+                            <span id="response-box">Hi there, great to see you!</span>
+                        </div>
+                        <i data-lucide="user-check" class="w-10 h-10 text-green-500 ml-3 mt-1"></i>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button id="next-greeting-btn" class="interactive-card bg-blue-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-600 transition">
+                        <i data-lucide="refresh-cw" class="inline w-5 h-5 mr-2"></i> Ganti Sapaan
+                    </button>
+                    <p class="text-sm text-gray-500 mt-3">Pelajari berbagai cara menyapa dan merespons.</p>
+                </div>
+            `;
+        }
+        
+        // ==========================================================
+        // 4. KUIS LOGIC
+        // ==========================================================
+        
+        function startQuiz() {
+            quizState.score = 0;
+            quizState.index = 0;
+            currentPage = 'quiz_running';
+        }
+
+        function checkQuizAnswer(selected, correct) {
+            if (selected === correct) {
+                quizState.score++;
+                showModal("Jawaban Benar! 🎉", "Kerja bagus! Anda menjawab pertanyaan ini dengan benar.");
+            } else {
+                showModal("Jawaban Salah 😢", `Jawaban yang benar adalah: <strong>${correct}</strong>.`);
+            }
+
+            quizState.index++;
+            // Lanjut ke hasil jika pertanyaan habis, jika tidak render ulang
+            if (quizState.index >= SUBJECTS_DATA[currentSubjectId].quizzes.length) {
+                currentPage = 'quiz_result';
+            }
+        }
+
+        function renderQuiz() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            
+            if (currentPage === 'quiz_result') {
+                const finalScore = quizState.score;
+                const totalQuestions = subject.quizzes.length;
+                const percentage = (finalScore / totalQuestions) * 100;
+                const color = percentage >= 66 ? "bg-green-600" : "bg-red-600";
+                const resultMessage = percentage >= 66 ? "Luar Biasa! Anda menguasai materi ini." : "Ayo coba lagi, jangan menyerah!";
+
+                return `
+                    ${renderBackButton('subject_dashboard', `Kembali ke Dashboard ${subject.name}`)}
+                    <div class="max-w-xl mx-auto text-center bg-white p-10 rounded-2xl shadow-2xl border-t-8 ${color}">
+                        <i data-lucide="trophy" class="w-16 h-16 mx-auto text-yellow-500 mb-4"></i>
+                        <h2 class="text-4xl font-bold text-gray-800 mb-4">Hasil Kuis ${subject.name}</h2>
+
+                        <div class="text-6xl font-extrabold text-gray-900 my-8">
+                            ${finalScore} / ${totalQuestions}
+                        </div>
+
+                        <p class="text-lg text-gray-700 mb-8">${resultMessage}</p>
+
+                        <button onclick="changePage('quiz_start')" class="interactive-card ${color} text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 transition duration-300 mr-4">
+                            <i data-lucide="repeat" class="inline w-5 h-5 mr-2"></i> Ulangi Kuis
+                        </button>
+                    </div>
+                `;
+            }
+
+            // QUIZ RUNNING
+            const q = subject.quizzes[quizState.index];
+
+            return `
+                ${renderBackButton('subject_dashboard', `Kembali ke Dashboard ${subject.name}`)}
+                <div class="max-w-xl mx-auto bg-white p-8 rounded-2xl shadow-2xl border-t-8 border-yellow-500">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Kuis: ${subject.name}</h2>
+
+                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg mb-6 flex justify-between">
+                        <p class="text-lg font-semibold text-yellow-700">Soal ${quizState.index + 1} dari ${subject.quizzes.length}</p>
+                        <p class="text-lg font-semibold text-yellow-700">Skor: ${quizState.score}</p>
+                    </div>
+
+                    <p class="text-xl font-medium text-gray-900 mb-6">${q.question}</p>
+
+                    <div class="space-y-4">
+                        ${q.options.map((option, index) => `
+                            <button
+                                onclick="checkQuizAnswer('${option}', '${q.answer}')"
+                                class="interactive-card w-full text-left p-4 bg-gray-100 rounded-xl hover:bg-yellow-100 transition duration-150 border border-gray-200 text-gray-800 font-medium">
+                                ${String.fromCharCode(65 + index)}. ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 5. GAME LOGIC (TEBAK KATA)
+        // ==========================================================
+        
+        function startGame() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            // Pilih kata secara acak dari daftar kata subjek
+            gameState.word = subject.gameWords[Math.floor(Math.random() * subject.gameWords.length)];
+            gameState.guessedLetters = [];
+            gameState.wrongGuesses = 0;
+            currentPage = 'game_running';
+        }
+        
+        function getDisplayWord() {
+            return gameState.word.split('').map(letter =>
+                gameState.guessedLetters.includes(letter) ? letter : '_'
+            ).join(' ');
+        }
+        
+        function guessLetter(letter) {
+            if (gameState.guessedLetters.includes(letter) || currentPage !== 'game_running') {
+                return;
+            }
+
+            gameState.guessedLetters.push(letter);
+
+            if (!gameState.word.includes(letter)) {
+                gameState.wrongGuesses++;
+            }
+
+            // Cek kemenangan: jika tidak ada underscore (_) tersisa di kata yang ditampilkan
+            if (getDisplayWord().indexOf('_') === -1) {
+                currentPage = 'game_over';
+            } 
+            // Cek kekalahan: jika tebakan salah mencapai batas maksimal
+            else if (gameState.wrongGuesses >= gameState.maxWrongGuesses) {
+                currentPage = 'game_over';
+            }
+            renderApp();
+        }
+
+        // Fungsi baru untuk menggambar Hangman (menggunakan karakter teks)
+        function renderHangmanDrawing(wrongGuesses) {
+            const lines = [
+                `  +---+`,
+                `  |   |`,
+                `  ${wrongGuesses > 0 ? 'O' : ' '}`, // Kepala (1)
+                ` ${wrongGuesses > 3 ? '/' : ' '}${wrongGuesses > 1 ? '|' : ' '}${wrongGuesses > 4 ? '\\' : ' '}`, // Tangan (2, 4) & Badan (3)
+                ` ${wrongGuesses > 3 ? ' ' : ' '}${wrongGuesses > 2 ? '|' : ' '}`, // Badan (3) Lanjutan
+                ` ${wrongGuesses > 5 ? '/' : ' '} ${wrongGuesses > 6 ? '\\' : ' '}`, // Kaki (5, 6)
+                `======`
+            ];
+            // Modifikasi: Hapus elemen kaki keenam untuk menyesuaikan maxWrongGuesses=6
+            if (wrongGuesses === 6) {
+                // Di sini, kita sudah kalah, jadi tampilkan semua bagian tubuh (O, |, /, \, /, \)
+                lines[5] = ` / \\`; 
+            } else if (wrongGuesses === 5) {
+                lines[5] = ` /  `; 
+            } else {
+                lines[5] = `    `;
+            }
+
+
+            return `<div class="hangman-drawing">
+                ${lines.join('\n')}
+            </div>`;
+        }
+
+        function renderGame() {
+            const subject = SUBJECTS_DATA[currentSubjectId];
+            let statusMessage = "";
+            let isGameOver = currentPage === 'game_over';
+
+            if (isGameOver) {
+                if (getDisplayWord().indexOf('_') === -1) {
+                    statusMessage = `<p class="text-2xl font-bold text-green-600">HEBAT! Anda berhasil menebak kata: ${gameState.word}</p>`;
+                } else {
+                    statusMessage = `<p class="text-2xl font-bold text-red-600">GAME OVER! Kata yang benar adalah: ${gameState.word}</p>`;
+                }
+            } else {
+                 statusMessage = `<p class="text-lg text-gray-600">Kesempatan Salah Tersisa: <span class="font-extrabold text-red-500">${gameState.maxWrongGuesses - gameState.wrongGuesses}</span></p>`;
+            }
+
+            // Hitung tebakan benar (yang ada dalam kata)
+            const correctGuesses = gameState.guessedLetters.filter(letter => gameState.word.includes(letter)).length;
+            const wrongGuessesCount = gameState.wrongGuesses;
+
+
+            const alphabetButtons = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => `
+                <button
+                    onclick="guessLetter('${letter}')"
+                    ${gameState.guessedLetters.includes(letter) || isGameOver ? 'disabled' : ''}
+                    class="interactive-card p-2 w-10 h-10 m-1 rounded-lg text-sm font-bold transition duration-150
+                    ${gameState.guessedLetters.includes(letter) ?
+                        (gameState.word.includes(letter) ? 'bg-green-300 text-green-800' : 'bg-red-300 text-red-800 opacity-50 cursor-not-allowed')
+                        : isGameOver ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-red-500 text-white hover:bg-red-600'}">
+                    ${letter}
+                </button>
+            `).join('');
+
+            return `
+                ${renderBackButton('subject_dashboard', `Kembali ke Dashboard ${subject.name}`)}
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-2xl border-t-8 border-red-500 text-center">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-6">Game: Tebak Kata ${subject.name}</h2>
+                    <p class="text-sm text-red-600 mb-4">Petunjuk: Kata ini berkaitan dengan materi ${subject.name}.</p>
+
+                    <div class="flex flex-col md:flex-row justify-center items-center md:space-x-8">
+                        
+                        <!-- Area Gambar Hangman -->
+                        <div class="mb-6 md:mb-0 bg-gray-100 p-4 rounded-lg shadow-inner w-full md:w-1/3 max-w-xs">
+                            ${renderHangmanDrawing(wrongGuessesCount)}
+                            <div class="mt-4 font-semibold text-sm">
+                                <p class="text-green-600">Benar: ${correctGuesses}</p>
+                                <p class="text-red-600">Salah: ${wrongGuessesCount}/${gameState.maxWrongGuesses}</p>
+                            </div>
+                        </div>
+
+                        <!-- Area Permainan Utama -->
+                        <div class="w-full md:w-2/3">
+                            <div class="text-6xl font-mono tracking-widest my-4 p-6 bg-red-50 rounded-lg shadow-inner">
+                                <span id="display-word">${getDisplayWord()}</span>
+                            </div>
+
+                            <div id="status-message" class="h-10 mb-6">
+                                ${statusMessage}
+                            </div>
+                            
+                            <!-- Tombol Alfabet -->
+                            <div class="flex flex-wrap justify-center">
+                                ${alphabetButtons}
+                            </div>
+
+                            ${isGameOver ?
+                                `<button onclick="changePage('game_start')" class="interactive-card bg-red-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-red-700 transition duration-300 mt-6">
+                                    <i data-lucide="rotate-cw" class="inline w-5 h-5 mr-2"></i> Main Lagi
+                                </button>`
+                                : ''
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 6. FUNGSI BARU: ADMIN & BANTUAN
+        // ==========================================================
+
+        function renderAdmin() {
+            return `
+                ${renderBackButton('home')}
+                <div class="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-2xl border-t-8 border-indigo-600 text-center">
+                    <i data-lucide="shield-check" class="w-16 h-16 mx-auto text-indigo-600 mb-4"></i>
+                    <h2 class="text-4xl font-extrabold text-gray-900 mb-4">Area Admin</h2>
+                    <p class="text-lg text-gray-600 mb-6">
+                        Area ini adalah tempat untuk pengelolaan konten aplikasi (Materi, Kuis, Visualisasi, Game).
+                    </p>
+                    <div class="p-6 bg-indigo-50 border border-indigo-200 rounded-xl">
+                        <p class="text-gray-700 font-semibold">
+                            Saat ini, fitur Admin hanya bersifat tampilan (placeholder). 
+                            Untuk fungsionalitas penuh (CRUD), diperlukan sistem autentikasi dan database (seperti Firestore).
+                        </p>
+                    </div>
+                    <button onclick="showModal('Admin Info', 'Akses ke area ini memerlukan otorisasi administrator. Sistem ini belum terhubung ke database.')" class="mt-6 interactive-card bg-indigo-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-indigo-600 transition">
+                        Lihat Detail Teknis
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderBantuan() {
+            return `
+                ${renderBackButton('home')}
+                <div class="max-w-3xl mx-auto bg-white p-10 rounded-2xl shadow-2xl border-t-8 border-green-600">
+                    <i data-lucide="life-buoy" class="w-16 h-16 mx-auto text-green-600 mb-4 block"></i>
+                    <h2 class="text-4xl font-extrabold text-gray-900 mb-6 text-center">Pusat Bantuan</h2>
+                    <p class="text-lg text-gray-700 mb-8 text-center">
+                        Jika Anda memiliki pertanyaan, masalah teknis, atau saran, silakan hubungi kami melalui saluran berikut.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-4 bg-green-50 rounded-lg text-center border border-green-200">
+                            <i data-lucide="mail" class="w-8 h-8 mx-auto text-green-700 mb-2"></i>
+                            <p class="font-bold">Email Dukungan</p>
+                            <a href="mailto:support@eduapp.com" class="text-green-600 hover:underline">support@eduapp.com</a>
+                        </div>
+                        <div class="p-4 bg-green-50 rounded-lg text-center border border-green-200">
+                            <i data-lucide="phone" class="w-8 h-8 mx-auto text-green-700 mb-2"></i>
+                            <p class="font-bold">Nomor Telepon</p>
+                            <p class="text-gray-700">(021) 1234 5678</p>
+                        </div>
+                        <div class="p-4 bg-green-50 rounded-lg text-center border border-green-200">
+                            <i data-lucide="clock" class="w-8 h-8 mx-auto text-green-700 mb-2"></i>
+                            <p class="font-bold">Jam Operasi</p>
+                            <p class="text-gray-700">Senin - Jumat, 08.00 - 17.00 WIB</p>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 7. INITIALIZATION
+        // ==========================================================
+        window.onload = () => {
+            renderApp();
+        };
+
+    </script>
+</body>
+</html>
